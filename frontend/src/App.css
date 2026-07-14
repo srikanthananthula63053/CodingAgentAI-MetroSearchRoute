@@ -1,0 +1,78 @@
+.app-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: linear-gradient(135deg, #f7f9fc 0%, #e8eefc 100%);
+}
+
+.hero-card {
+  width: min(900px, 100%);
+  background: white;
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+  padding: 2.5rem;
+}
+
+.eyebrow {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: #4361ee;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: #475569;
+  margin-bottom: 1.5rem;
+}
+
+.search-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  align-items: end;
+}
+
+.search-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.search-form input,
+.search-form select,
+.search-form button {
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  padding: 0.8rem 0.95rem;
+  font-size: 1rem;
+}
+
+.search-form button {
+  background: #4361ee;
+  color: white;
+  cursor: pointer;
+  border: none;
+}
+
+.search-form button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.results-card {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  background: #f8fafc;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+}
+
+.error {
+  margin-top: 1rem;
+  color: #b91c1c;
+  font-weight: 600;
+}

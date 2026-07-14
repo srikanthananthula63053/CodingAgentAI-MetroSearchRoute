@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Line {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique
+  code        String       @unique
+  color       String
+  stations    Station[]
+  connections Connection[]
+  routeStops  RouteStop[]
+
+  @@map("lines")
+}
+
+model Station {
+  id                Int          @id @default(autoincrement())
+  name              String       @unique
+  code              String       @unique
+  latitude          Float?
+  longitude         Float?
+  lineId            Int
+  line              Line         @relation(fields: [lineId], references: [id])
+  connectionsFrom   Connection[] @relation("ConnectionFrom")
+  connectionsTo     Connection[] @relation("ConnectionTo")
+  originRoutes      Route[]      @relation("RouteOrigin")
+  destinationRoutes Route[]      @relation("RouteDestination")
+  routeStops        RouteStop[]
+
+  @@map("stations")
+}
+
+model Connection {
+  id            Int      @id @default(autoincrement())
+  fromStationId Int
+  toStationId   Int
+  lineId        Int
+  distance      Float?
+  travelTime    Int?
+  isTransfer    Boolean  @default(false)
+  fromStation   Station  @relation("ConnectionFrom", fields: [fromStationId], references: [id])
+  toStation     Station  @relation("ConnectionTo", fields: [toStationId], references: [id])
+  line          Line     @relation(fields: [lineId], references: [id])
+
+  @@map("connections")
+}
+
+model Route {
+  id                   Int         @id @default(autoincrement())
+  originStationId      Int
+  destinationStationId Int
+  pathSummary          String
+  totalTravelTime      Int
+  transferCount        Int
+  createdAt            DateTime    @default(now())
+  originStation        Station     @relation("RouteOrigin", fields: [originStationId], references: [id])
+  destinationStation   Station     @relation("RouteDestination", fields: [destinationStationId], references: [id])
+  stops                RouteStop[]
+
+  @@map("routes")
+}
+
+model RouteStop {
+  id        Int     @id @default(autoincrement())
+  routeId   Int
+  stationId Int
+  sequence  Int
+  lineId    Int
+  route     Route   @relation(fields: [routeId], references: [id])
+  station   Station @relation(fields: [stationId], references: [id])
+  line      Line    @relation(fields: [lineId], references: [id])
+
+  @@map("route_stops")
+}

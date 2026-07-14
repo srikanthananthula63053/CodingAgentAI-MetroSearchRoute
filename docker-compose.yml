@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: metro-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: metrodb
+      POSTGRES_USER: metro
+      POSTGRES_PASSWORD: metro123
+    ports:
+      - '5438:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: metro-backend
+    restart: unless-stopped
+    environment:
+      PORT: 3008
+      DATABASE_URL: postgresql://metro:metro123@postgres:5432/metrodb?schema=public
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_USERNAME: metro
+      DATABASE_PASSWORD: metro123
+      DATABASE_NAME: metrodb
+    depends_on:
+      - postgres
+    ports:
+      - '3008:3008'
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: metro-frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_TARGET: http://backend:3008
+    depends_on:
+      - backend
+    ports:
+      - '5178:5173'
+
+volumes:
+  postgres-data:
