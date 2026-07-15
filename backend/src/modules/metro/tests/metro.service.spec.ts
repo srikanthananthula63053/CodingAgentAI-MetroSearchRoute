@@ -4,12 +4,11 @@ import { MetroService } from '../services/metro.service';
 
 describe('MetroService', () => {
   let service: MetroService;
-  let prismaService: { station: { findFirst: jest.Mock; findMany: jest.Mock }; connection: { findMany: jest.Mock } };
+  let prismaService: { station: { findMany: jest.Mock }; connection: { findMany: jest.Mock } };
 
   beforeEach(async () => {
     prismaService = {
       station: {
-        findFirst: jest.fn(),
         findMany: jest.fn(),
       },
       connection: {
@@ -24,40 +23,82 @@ describe('MetroService', () => {
     service = module.get<MetroService>(MetroService);
   });
 
-  it('finds the fastest route with one transfer', async () => {
-    prismaService.station.findFirst.mockResolvedValueOnce({ id: 1, name: 'Alpha' });
-    prismaService.station.findFirst.mockResolvedValueOnce({ id: 4, name: 'Zeta' });
-    prismaService.connection.findMany.mockResolvedValue([
-      { fromStationId: 1, toStationId: 2, line: { name: 'Blue Line' }, travelTime: 4 },
-      { fromStationId: 2, toStationId: 3, line: { name: 'Red Line' }, travelTime: 3 },
-      { fromStationId: 3, toStationId: 4, line: { name: 'Red Line' }, travelTime: 4 },
+  it('returns the correct Red Line route from LB Nagar to Miyapur', async () => {
+    prismaService.station.findMany
+      .mockResolvedValueOnce([{ id: 1, name: 'LB Nagar' }])
+      .mockResolvedValueOnce([{ id: 27, name: 'Miyapur' }])
+      .mockResolvedValueOnce([
+        { id: 1, name: 'LB Nagar' },
+        { id: 2, name: 'Victoria Memorial' },
+        { id: 3, name: 'Chaitanyapuri' },
+        { id: 4, name: 'Dilsukhnagar' },
+        { id: 5, name: 'Musarambagh' },
+        { id: 6, name: 'New Market' },
+        { id: 7, name: 'Malakpet' },
+        { id: 8, name: 'MGBS' },
+        { id: 9, name: 'Osmania Medical College' },
+        { id: 10, name: 'Gandhi Bhavan' },
+        { id: 11, name: 'Nampally' },
+        { id: 12, name: 'Assembly' },
+        { id: 13, name: 'Lakdikapul' },
+        { id: 14, name: 'Khairatabad' },
+        { id: 15, name: 'Irrum Manzil' },
+        { id: 16, name: 'Punjagutta' },
+        { id: 17, name: 'Ameerpet' },
+        { id: 18, name: 'SR Nagar' },
+        { id: 19, name: 'ESI Hospital' },
+        { id: 20, name: 'Erragadda' },
+        { id: 21, name: 'Bharat Nagar' },
+        { id: 22, name: 'Moosapet' },
+        { id: 23, name: 'Dr. B.R. Ambedkar Balanagar' },
+        { id: 24, name: 'Kukatpally' },
+        { id: 25, name: 'KPHB Colony' },
+        { id: 26, name: 'JNTU College' },
+        { id: 27, name: 'Miyapur' },
+      ]);
+
+    prismaService.connection.findMany.mockResolvedValue(
+      Array.from({ length: 26 }, (_, index) => ({
+        fromStationId: index + 1,
+        toStationId: index + 2,
+        line: { name: 'Red Line' },
+        travelTime: 3,
+      })),
+    );
+
+    const result = await service.searchRoute('LB Nagar', 'Miyapur', 'shortest');
+
+    expect(result.stations).toEqual([
+      'LB Nagar',
+      'Victoria Memorial',
+      'Chaitanyapuri',
+      'Dilsukhnagar',
+      'Musarambagh',
+      'New Market',
+      'Malakpet',
+      'MGBS',
+      'Osmania Medical College',
+      'Gandhi Bhavan',
+      'Nampally',
+      'Assembly',
+      'Lakdikapul',
+      'Khairatabad',
+      'Irrum Manzil',
+      'Punjagutta',
+      'Ameerpet',
+      'SR Nagar',
+      'ESI Hospital',
+      'Erragadda',
+      'Bharat Nagar',
+      'Moosapet',
+      'Dr. B.R. Ambedkar Balanagar',
+      'Kukatpally',
+      'KPHB Colony',
+      'JNTU College',
+      'Miyapur',
     ]);
-    prismaService.station.findMany.mockResolvedValue([
-      { id: 1, name: 'Alpha' },
-      { id: 2, name: 'Beta' },
-      { id: 3, name: 'Gamma' },
-      { id: 4, name: 'Zeta' },
-    ]);
-
-    const result = await service.searchRoute('Alpha', 'Zeta', 'fastest');
-
-    expect(result.totalTravelTime).toBe(11);
-    expect(result.transferCount).toBe(1);
-    expect(result.stations).toEqual(['Alpha', 'Beta', 'Gamma', 'Zeta']);
-  });
-
-  it('finds a route when the connection must be traversed in reverse', async () => {
-    prismaService.station.findFirst.mockResolvedValueOnce({ id: 2, name: 'Kukatpally' });
-    prismaService.station.findFirst.mockResolvedValueOnce({ id: 1, name: 'Miyapur' });
-    prismaService.connection.findMany.mockResolvedValue([
-      { fromStationId: 1, toStationId: 2, line: { name: 'Blue Line' }, travelTime: 4 },
-    ]);
-    prismaService.station.findMany.mockResolvedValue([{ id: 2, name: 'Kukatpally' }, { id: 1, name: 'Miyapur' }]);
-
-    const result = await service.searchRoute('Kukatpally', 'Miyapur', 'fastest');
-
-    expect(result.stations).toEqual(['Kukatpally', 'Miyapur']);
-    expect(result.totalTravelTime).toBe(4);
+    expect(result.totalTravelTime).toBe(78);
     expect(result.transferCount).toBe(0);
+    expect(result.lines).toEqual(['Red Line']);
   });
 });

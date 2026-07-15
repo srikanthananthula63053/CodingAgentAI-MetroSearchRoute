@@ -5,7 +5,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  url      = "postgresql://metro:metro123@localhost:5438/metrodb?schema=public"
 }
 
 model Line {
@@ -22,7 +22,7 @@ model Line {
 
 model Station {
   id                Int          @id @default(autoincrement())
-  name              String       @unique
+  name              String
   code              String       @unique
   latitude          Float?
   longitude         Float?
